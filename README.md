@@ -1,0 +1,22 @@
+# Poudre Trail â€” web port (prototype)
+
+A browser interface around the CYD project's C++ game engine. The initial import is the 1864 embedded world from CYD v2 commit `015dfbef89dd21d51f31497f0caaffbca6a8406c`; see `vendor/cyd/source.json`. The responsive interface targets iPhone and iPad. The original 320 Ã— 240 paintings are temporary assets; see [the artist brief](docs/ARTIST-BRIEF.md).
+
+## Import a newer CYD checkout
+
+```sh
+python port.py /path/to/Poudre-Trail-CYD
+python build.py
+```
+
+The importer copies the engine and interface header, regenerates the embedded 1864 world from the checkout's current CSV and event text without modifying the source checkout, and imports the v2 scene PNGs. It records the commit and whether the source checkout was dirty. It does not automatically translate new device UI features, chapters, art mappings or incompatible engine API changes. Review source changes, update the bridge and scene mappings, and test the new game before publishing. A successful import alone does not establish compatibility.
+
+## Build and self-host
+
+Install and activate Emscripten 3.1.64, then run `python build.py`. It writes `dist/` and `poudre-trail-web.zip`. Unzip the latter at any path on a static HTTPS web server (including a GitHub Pages project subpath). Open `index.html` over HTTP(S), not as a local file; WebAssembly requires server delivery. The GitHub Actions build uploads the ZIP as a workflow artifact. Configure the repository Pages source as GitHub Actions: successful main-branch builds then deploy to Pages.
+
+## Present scope and limitations
+
+This is a prototype, not a verified release. It implements the core 1864 journey, choices, trading, camp and one browser-local save using the CYD engine. Map is a read-only overview; v2's map gestures, travel-from-map, animated loops, additional chapter selection and exact device presentation are not ported. Saves remain local to the browser and can be cleared with browser data. There is no offline installation support yet. iPhone/iPad behavior, a full playthrough, browser save/load and the generated WebAssembly build have not been verified. The CI workflow needs a successful run before the ZIP can be treated as deployable.
+
+CYD code is MIT licensed; font licenses are in `web/assets/`. Review artwork rights before redistribution.

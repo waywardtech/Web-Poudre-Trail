@@ -13,4 +13,5 @@ subprocess.run(cmd,check=True)
 with zipfile.ZipFile(root/'poudre-trail-web.zip','w',zipfile.ZIP_DEFLATED) as z:
  for p in sorted(out.rglob('*')):
   if p.is_file(): z.write(p,p.relative_to(out))
+shutil.copy2(root/'poudre-trail-web.zip', out/'poudre-trail-web.zip')
 print('Built dist/ and poudre-trail-web.zip')

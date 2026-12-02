@@ -13,10 +13,10 @@ The importer copies the engine and interface header, regenerates the embedded 18
 
 ## Build and self-host
 
-Install and activate Emscripten 3.1.64, then run `python build.py`. It writes `dist/` and `poudre-trail-web.zip`. Unzip the latter at any path on a static HTTPS web server (including a GitHub Pages project subpath). Open `index.html` over HTTP(S), not as a local file; WebAssembly requires server delivery. The GitHub Actions build uploads the ZIP as a workflow artifact. Configure the repository Pages source as GitHub Actions: successful main-branch builds then deploy to Pages.
+Install and activate Emscripten 3.1.64, then run `python build.py`. It writes `dist/` and `poudre-trail-web.zip`. Unzip the latter at any path on a static HTTPS web server (including a GitHub Pages project subpath). Open `index.html` over HTTP(S), not as a local file; WebAssembly requires server delivery. If you want the site’s download link to work on your own host, also copy the ZIP into that same hosted directory. The GitHub Actions build uploads the ZIP as a workflow artifact. Configure the repository Pages source as GitHub Actions: successful main-branch builds then deploy to Pages.
 
 ## Present scope and limitations
 
-This is a prototype, not a verified release. It implements the core 1864 journey, choices, trading, camp and one browser-local save using the CYD engine. Map is a read-only overview; v2's map gestures, travel-from-map, animated loops, additional chapter selection and exact device presentation are not ported. Saves remain local to the browser and can be cleared with browser data. There is no offline installation support yet. iPhone/iPad behavior, a full playthrough, browser save/load and the generated WebAssembly build have not been verified. The CI workflow needs a successful run before the ZIP can be treated as deployable.
+The current web app implements the core 1864 journey, choices, trading, camp and one browser-local save using the CYD engine. Map is a read-only overview; v2's map gestures, travel-from-map, animated loops, additional chapter selection and exact device presentation are not ported. Saves remain local to the browser and can be cleared with browser data. There is no offline installation support yet. The WebAssembly build and browser save/load have been smoke-tested in desktop Chrome, including a phone-sized viewport. A full playthrough and physical iPhone/iPad testing remain outstanding.
 
 CYD code is MIT licensed; font licenses are in `web/assets/`. Review artwork rights before redistribution.

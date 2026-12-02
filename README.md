@@ -17,6 +17,6 @@ Install and activate Emscripten 3.1.64, then run `python build.py`. It writes `d
 
 ## Present scope and limitations
 
-The current web app implements the core 1864 journey, choices, trading, camp and one browser-local save using the CYD engine. Map is a read-only overview; v2's map gestures, travel-from-map, animated loops, additional chapter selection and exact device presentation are not ported. Saves remain local to the browser and can be cleared with browser data. There is no offline installation support yet. The WebAssembly build and browser save/load have been smoke-tested in desktop Chrome, including a phone-sized viewport. A full playthrough and physical iPhone/iPad testing remain outstanding.
+The current web app implements the core 1864 journey, choices, trading, camp and one browser-local save using the CYD engine. Map is a read-only overview; v2's map gestures, travel-from-map, animated loops, additional chapter selection and exact device presentation are not ported. Saves remain local to the browser and can be cleared with browser data. There is no offline installation support yet. The WebAssembly build and browser save/load have been smoke-tested in desktop Chrome, including a phone-sized viewport. Two complete journeys reached different endings in desktop-browser simulations at iPhone- and iPad-sized viewports. Physical iPhone/iPad and Safari testing remain outstanding.
 
 CYD code is MIT licensed; font licenses are in `web/assets/`. Review artwork rights before redistribution.

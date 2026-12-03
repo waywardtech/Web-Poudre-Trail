@@ -5,11 +5,12 @@ A browser interface around the CYD project's C++ game engine. The initial import
 ## Import a newer CYD checkout
 
 ```sh
+pip install Pillow
 python port.py /path/to/Poudre-Trail-CYD
 python build.py
 ```
 
-The importer copies the engine and interface header, regenerates the embedded 1864 world from the checkout's current CSV and event text without modifying the source checkout, and imports the v2 scene PNGs. It records the commit and whether the source checkout was dirty. It does not automatically translate new device UI features, chapters, art mappings or incompatible engine API changes. Review source changes, update the bridge and scene mappings, and test the new game before publishing. A successful import alone does not establish compatibility.
+The importer copies the engine and interface header, regenerates the embedded 1864 world from the checkout's current CSV and event text without modifying the source checkout, and converts the v2 art masters to web JPEGs (falling back to the device images with a warning). It records the commit and whether the source checkout was dirty. It does not automatically translate new device UI features, chapters, art mappings or incompatible engine API changes. Review source changes, update the bridge and scene mappings, and test the new game before publishing. A successful import alone does not establish compatibility.
 
 ## Build and self-host
 
@@ -17,6 +18,6 @@ Install and activate Emscripten 3.1.64, then run `python build.py`. It writes `d
 
 ## Present scope and limitations
 
-The current web app implements the core 1864 journey, choices, trading, camp and one browser-local save using the CYD engine. Map is a read-only overview; v2's map gestures, travel-from-map, animated loops, additional chapter selection and exact device presentation are not ported. Saves remain local to the browser and can be cleared with browser data. There is no offline installation support yet. The WebAssembly build and browser save/load have been smoke-tested in desktop Chrome, including a phone-sized viewport. Two complete journeys reached different endings in desktop-browser simulations at iPhone- and iPad-sized viewports. Physical iPhone/iPad and Safari testing remain outstanding.
+The current web app implements the core 1864 journey, choices, trading, camp and one browser-local save using the CYD engine. The illustrated journey map supports pan, pinch and zoom controls, selectable stops, and travel toward a stop one leg at a time. It is a stylized game map, not a geographic navigation service. Animated loops, additional chapter selection and exact device presentation are not ported. Saves remain local to the browser and can be cleared with browser data. There is no offline installation support yet. The WebAssembly build and browser save/load have been smoke-tested in desktop Chrome, including a phone-sized viewport. Two complete journeys reached different endings in desktop-browser simulations at iPhone- and iPad-sized viewports. Physical iPhone/iPad and Safari testing remain outstanding.
 
 CYD code is MIT licensed; font licenses are in `web/assets/`. Review artwork rights before redistribution.

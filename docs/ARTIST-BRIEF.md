@@ -1,9 +1,9 @@
 # Artist brief: Poudre Trail for iPhone and iPad
 
-The current v2 scene PNGs are 320 × 240 pixels, intended for the CYD display. They will be visibly soft on high-density phones and tablets. Preserve the approved realistic, painterly 1864 valley direction and the identities, composition and historical research in the CYD v2 art brief. Do not invent cultural details; seek Arapaho cultural review for portrayals.
+The web app now uses the accepted 1280 × 960 v2 painting masters rather than the 320 × 240 CYD exports. These are a substantial improvement, but may still look soft on large high-density iPads and when zoomed. Preserve the approved realistic, painterly 1864 valley direction and the identities, composition and historical research in the CYD v2 art brief. Do not invent cultural details; seek Arapaho cultural review for portrayals.
 
 - Re-export or repaint all 20 scenes, including the survey map, from original masters at **at least 2560 × 1920 pixels**, 4:3, in sRGB. Supply layered lossless masters and optimized web exports. Do not simply upscale 320 × 240 files.
 - Supply alternate portrait compositions for phones, at least **1800 × 2400**, keeping faces and focal details clear of the bottom text and controls. Keep important details within the central 4:3 safe area where possible.
 - Redesign the map for legibility at iPad size: separate the artwork from place names, route, markers and labels so the interface can draw accessible, scalable text. Supply a clean map with no baked-in UI.
 - Provide a square 1024 × 1024 app icon and a 180 × 180 Apple touch icon derived from the cover. Keep details readable at small sizes.
-- Deliver scene filenames matching `web/assets/scenes/`, plus a contact sheet and source/rights notes. Review each crop at iPhone portrait, iPhone landscape and iPad sizes before acceptance. The present app uses the 4:3 images as placeholders; portrait alternatives and icon integration require implementation.
+- Deliver scene filenames matching `web/assets/scenes/`, plus a contact sheet and source/rights notes. Review each crop at iPhone portrait, iPhone landscape and iPad sizes before acceptance. The app currently uses the 4:3 masters; portrait alternatives and icon integration require implementation.

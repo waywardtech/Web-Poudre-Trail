@@ -6,11 +6,11 @@ function openTrailMap(snapshot) {
   const content=document.getElementById('panel-content');
   content.replaceChildren();
   const shell=document.createElement('div'); shell.className='map-shell';
-  shell.innerHTML='<div class="map-viewport" aria-label="Illustrated journey map. Drag to pan, pinch or use buttons to zoom."><div class="map-stage"><img src="assets/scenes/20-trail-map.jpg" alt="" draggable="false"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline class="map-route"></polyline></svg><div class="map-markers"></div></div></div><div class="map-controls"><button class="map-zoom-in" aria-label="Zoom in">+</button><button class="map-zoom-out" aria-label="Zoom out">−</button><button class="map-reset" aria-label="Show entire route">⌖</button></div><div class="map-hint">Tap a stop · drag to pan · pinch or use + / − to zoom</div><section class="map-details" aria-live="polite"></section>';
+  shell.innerHTML='<div class="map-viewport" aria-label="Illustrated journey map. Drag to pan, pinch or use buttons to zoom."><div class="map-stage"><img src="assets/scenes/20-trail-map.jpg" alt="" draggable="false"></div><svg class="map-overlay" aria-hidden="true"><polyline class="map-route"></polyline></svg><div class="map-markers"></div></div><div class="map-controls"><button class="map-zoom-in" aria-label="Zoom in">+</button><button class="map-zoom-out" aria-label="Zoom out">−</button><button class="map-reset" aria-label="Show entire route">⌖</button></div><div class="map-hint">Tap a stop · drag to pan · pinch or use + / − to zoom</div><section class="map-details" aria-live="polite"></section>';
   content.append(shell);
   const viewport=shell.querySelector('.map-viewport'), stage=shell.querySelector('.map-stage'), markers=shell.querySelector('.map-markers'), details=shell.querySelector('.map-details');
   const points=snapshot.route.map(p=>({x:6.25+p.x*.875,y:18.75+p.y*(175/240)}));
-  shell.querySelector('.map-route').setAttribute('points',points.map(p=>`${p.x},${p.y}`).join(' '));
+  const routeLine=shell.querySelector('.map-route');
   let selected=snapshot.routeIndex;
   function select(index){
     selected=index; const stop=snapshot.route[index];
@@ -28,12 +28,24 @@ function openTrailMap(snapshot) {
     }
   }
   snapshot.route.forEach((stop,i)=>{
-    const b=document.createElement('button');b.className='map-marker'+(i===snapshot.routeIndex?' current':'')+(points[i].x>70?' label-left':''); b.style.left=points[i].x+'%';b.style.top=points[i].y+'%';b.dataset.index=i;b.setAttribute('aria-label',`${stop.name}${i===snapshot.routeIndex?', current stop':''}`);b.innerHTML='<span class="map-dot"></span><span class="map-label"></span>';b.querySelector('.map-label').textContent=stop.name;b.addEventListener('click',e=>{if(moved){e.preventDefault();return}select(i)});markers.append(b);
+    const b=document.createElement('button');b.className='map-marker'+(i===snapshot.routeIndex?' current':'')+(points[i].x>70?' label-left':'');b.dataset.index=i;b.setAttribute('aria-label',`${stop.name}${i===snapshot.routeIndex?', current stop':''}`);b.innerHTML='<span class="map-dot"></span><span class="map-label"></span>';b.querySelector('.map-label').textContent=stop.name;b.addEventListener('click',e=>{if(moved){e.preventDefault();return}select(i)});markers.append(b);
   });
   let scale=1,x=0,y=0,baseWidth=0,baseHeight=0; const active=new Map();let gesture=null,moved=false;
   function bounds(){const w=viewport.clientWidth,h=viewport.clientHeight;const fit=Math.min(w/1280,h/960);baseWidth=1280*fit;baseHeight=960*fit;}
   function clamp(){let w=viewport.clientWidth,h=viewport.clientHeight;let maxX=Math.max(0,(baseWidth*scale-w)/2),maxY=Math.max(0,(baseHeight*scale-h)/2);x=Math.max(-maxX,Math.min(maxX,x));y=Math.max(-maxY,Math.min(maxY,y));}
-  function draw(){clamp();stage.style.setProperty('--marker-scale',1/scale);stage.style.width=baseWidth+'px';stage.style.height=baseHeight+'px';stage.style.transform=`translate(-50%, -50%) translate(${x}px, ${y}px) scale(${scale})`;}
+  function draw(){
+    clamp();
+    const w=viewport.clientWidth,h=viewport.clientHeight;
+    const mapWidth=baseWidth*scale,mapHeight=baseHeight*scale;
+    const left=(w-mapWidth)/2+x,top=(h-mapHeight)/2+y;
+    stage.style.width=baseWidth+'px';stage.style.height=baseHeight+'px';
+    stage.style.transform=`translate(-50%, -50%) translate(${x}px, ${y}px) scale(${scale})`;
+    // Draw the vector line and HTML labels directly in viewport coordinates.
+    // They never inherit the painting's scaled compositing layer.
+    const screenPoints=points.map(p=>({x:left+mapWidth*p.x/100,y:top+mapHeight*p.y/100}));
+    routeLine.setAttribute('points',screenPoints.map(p=>`${p.x},${p.y}`).join(' '));
+    screenPoints.forEach((p,i)=>{markers.children[i].style.left=p.x+'px';markers.children[i].style.top=p.y+'px'});
+  }
   function zoom(factor,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){let old=scale;scale=Math.max(1,Math.min(5,scale*factor));let ratio=scale/old; x=cx-viewport.clientWidth/2-(cx-viewport.clientWidth/2-x)*ratio;y=cy-viewport.clientHeight/2-(cy-viewport.clientHeight/2-y)*ratio;draw();}
   shell.querySelector('.map-zoom-in').onclick=()=>zoom(1.5);shell.querySelector('.map-zoom-out').onclick=()=>zoom(1/1.5);shell.querySelector('.map-reset').onclick=()=>{scale=1;x=y=0;draw()};
   viewport.addEventListener('wheel',e=>{e.preventDefault();const r=viewport.getBoundingClientRect();zoom(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});

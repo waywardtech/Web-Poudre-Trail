@@ -28,7 +28,7 @@ function openTrailMap(snapshot) {
     }
   }
   snapshot.route.forEach((stop,i)=>{
-    const b=document.createElement('button');b.className='map-marker'+(i===snapshot.routeIndex?' current':'')+(points[i].x>70?' label-left':''); b.style.left=points[i].x+'%';b.style.top=points[i].y+'%';b.dataset.index=i;b.setAttribute('aria-label',`${stop.name}${i===snapshot.routeIndex?', current stop':''}`);b.innerHTML='<span class="map-dot"></span><span class="map-label"></span>';b.querySelector('.map-label').textContent=stop.name;b.addEventListener('click',()=>select(i));markers.append(b);
+    const b=document.createElement('button');b.className='map-marker'+(i===snapshot.routeIndex?' current':'')+(points[i].x>70?' label-left':''); b.style.left=points[i].x+'%';b.style.top=points[i].y+'%';b.dataset.index=i;b.setAttribute('aria-label',`${stop.name}${i===snapshot.routeIndex?', current stop':''}`);b.innerHTML='<span class="map-dot"></span><span class="map-label"></span>';b.querySelector('.map-label').textContent=stop.name;b.addEventListener('click',e=>{if(moved){e.preventDefault();return}select(i)});markers.append(b);
   });
   let scale=1,x=0,y=0,baseWidth=0,baseHeight=0; const active=new Map();let gesture=null,moved=false;
   function bounds(){const w=viewport.clientWidth,h=viewport.clientHeight;const fit=Math.min(w/1280,h/960);baseWidth=1280*fit;baseHeight=960*fit;}
@@ -38,9 +38,28 @@ function openTrailMap(snapshot) {
   shell.querySelector('.map-zoom-in').onclick=()=>zoom(1.5);shell.querySelector('.map-zoom-out').onclick=()=>zoom(1/1.5);shell.querySelector('.map-reset').onclick=()=>{scale=1;x=y=0;draw()};
   viewport.addEventListener('wheel',e=>{e.preventDefault();const r=viewport.getBoundingClientRect();zoom(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
   function measure(){const p=[...active.values()];if(p.length===1)return {x:p[0].x,y:p[0].y,d:0};return {x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}}
-  viewport.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;viewport.setPointerCapture(e.pointerId);active.set(e.pointerId,{x:e.clientX,y:e.clientY});gesture=measure();moved=false});
-  viewport.addEventListener('pointermove',e=>{if(!active.has(e.pointerId))return;active.set(e.pointerId,{x:e.clientX,y:e.clientY});let next=measure();if(!gesture){gesture=next;return}let dx=next.x-gesture.x,dy=next.y-gesture.y;if(Math.abs(dx)+Math.abs(dy)>1)moved=true;x+=dx;y+=dy;if(next.d&&gesture.d){const rect=viewport.getBoundingClientRect();zoom(next.d/gesture.d,next.x-rect.left,next.y-rect.top)}else draw();gesture=next});
-  function end(e){active.delete(e.pointerId);gesture=active.size?measure():null}viewport.addEventListener('pointerup',end);viewport.addEventListener('pointercancel',end);
+  // Track gestures beginning on markers as well as on the map. A short tap is
+  // still delivered to its marker; capture only once the gesture actually moves.
+  viewport.addEventListener('pointerdown',e=>{
+    if(!active.size)moved=false;
+    active.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY});
+    gesture=measure();
+    if(active.size>1){moved=true;for(const id of active.keys())viewport.setPointerCapture(id)}
+  });
+  viewport.addEventListener('pointermove',e=>{
+    if(!active.has(e.pointerId))return;
+    const old=active.get(e.pointerId);
+    active.set(e.pointerId,{...old,x:e.clientX,y:e.clientY});
+    const next=measure();if(!gesture){gesture=next;return}
+    const dx=next.x-gesture.x,dy=next.y-gesture.y;
+    if(!moved && Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<6){gesture=next;return}
+    moved=true;for(const id of active.keys())if(!viewport.hasPointerCapture(id))viewport.setPointerCapture(id);
+    x+=dx;y+=dy;
+    if(next.d&&gesture.d){const rect=viewport.getBoundingClientRect();zoom(next.d/gesture.d,next.x-rect.left,next.y-rect.top)}else draw();
+    gesture=next;
+  });
+  function end(e){active.delete(e.pointerId);gesture=active.size?measure():null}
+  viewport.addEventListener('pointerup',end);viewport.addEventListener('pointercancel',end);
   dialog.showModal();bounds();draw();select(selected);
   const ro=new ResizeObserver(()=>{bounds();draw()});ro.observe(viewport);dialog.addEventListener('close',()=>ro.disconnect(),{once:true});
 }

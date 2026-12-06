@@ -48,5 +48,15 @@
     "62-x-the-order",
     "63-x-pine-ridge",
     "64-x-cabin-today"
+  ],
+  "animated_scenes": [
+    "21-p-canyon-fall",
+    "22-p-beaver-meadow",
+    "23-p-hide-camp",
+    "24-p-cache",
+    "25-p-winter-camp",
+    "26-p-spring-river",
+    "27-p-rendezvous",
+    "28-p-father"
   ]
 }

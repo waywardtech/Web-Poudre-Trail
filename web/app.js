@@ -1,6 +1,7 @@
 /* CYD engine is compiled to WebAssembly; the browser owns presentation and storage. */
-let sceneIndex=new Set();
-var Module={async onRuntimeInitialized(){try{const response=await fetch('scene-index.json');if(!response.ok)throw Error('Scene index unavailable');sceneIndex=new Set(await response.json());Module._init_game();render()}catch(e){document.getElementById('headline').textContent='Unable to start';document.getElementById('body').textContent=e.message;}}};
+let sceneIndex=new Set(),effects;
+async function ensureEffects(){if(typeof createSceneEffects==='function')return;await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='effects.js?v=20261206a';script.onload=resolve;script.onerror=()=>reject(Error('Animation module unavailable'));document.head.append(script)})}
+var Module={async onRuntimeInitialized(){try{await ensureEffects();const [response,loopResponse]=await Promise.all([fetch('scene-index.json?v=20261206a'),fetch('loops.json?v=20261206a')]);if(!response.ok||!loopResponse.ok)throw Error('Game artwork data unavailable');sceneIndex=new Set(await response.json());effects=createSceneEffects(document.getElementById('scene'),await loopResponse.json());Module._init_game();render()}catch(e){document.getElementById('headline').textContent='Unable to start';document.getElementById('body').textContent=e.message;}}};
 const get=()=>JSON.parse(Module.UTF8ToString(Module._snapshot()));
 const $=id=>document.getElementById(id); let state;
 const scenes={'janis':'03-janis','willow':'05-willow','friday':'07-friday','virginia.png':'09-virginia','mason.png':'11-mason','map_table':'14-map','old_point':'15-stone-point','trail_road':'16-trail','river_ford':'17-ford','high_water':'18-high-water','night_camp':'19-night-camp','title':'01-cover','laporte':'02-laporte','canyon_mouth':'04-canyon','council_tree':'06-council-tree','virginia_dale':'08-virginia-dale','mason_claim':'10-mason-claim','fort_collins':'12-fort-collins'};
@@ -18,7 +19,7 @@ function render(message=''){
  const body=state.mode===3 ? state.body.replace(/\n[^\n]* [+-]\d+(?:, [^\n]* [+-]\d+)*$/, '') : state.body;
  $('body').textContent=[body,...outcome].filter(Boolean).join('\n\n');$('footer').textContent=message||state.travelNote||state.footer;
  $('place').textContent=[state.location,state.date].filter(Boolean).join(' · ');
- $('scene').style.backgroundImage=`url("assets/scenes/${scene(state)}.jpg")`;
+ const slug=scene(state);$('scene').style.backgroundImage=`url("assets/scenes/${slug}.jpg")`;effects.show(slug,state.image);
  let options=$('options');options.replaceChildren();
  const button=(label,fn)=>{let b=document.createElement('button');b.textContent=label;b.onclick=fn;options.append(b)};
  if(state.mode===0){state.chapters.forEach((c,i)=>button('Begin in '+c.label,()=>chapterStart(i)));button('Load saved journey',()=>loadSave());return}

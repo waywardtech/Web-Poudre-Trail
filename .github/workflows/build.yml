@@ -15,6 +15,7 @@ jobs:
         with:
           version: 3.1.64
       - run: node tests/map-gesture.cjs
+      - run: node tests/effects.cjs
       - run: python3 build.py
       - run: node tests/chapters.cjs
       - uses: actions/upload-artifact@v4

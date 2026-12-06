@@ -1,4 +1,5 @@
 /* The illustrated map uses CYD's placement rectangle; this is not a geographic GPS map. */
+function mapAssetForDate(date,assets){const match=String(date||'').match(/(\d{4})(?!.*\d)/);const year=match?Number(match[1]):1864;return year>=1862&&assets.has('20-trail-map+roads-1862')?'20-trail-map+roads-1862':'20-trail-map';}
 function openTrailMap(snapshot) {
   const dialog=document.getElementById('panel');
   dialog.className='map-dialog';
@@ -6,7 +7,8 @@ function openTrailMap(snapshot) {
   const content=document.getElementById('panel-content');
   content.replaceChildren();
   const shell=document.createElement('div'); shell.className='map-shell';
-  shell.innerHTML='<div class="map-viewport" aria-label="Illustrated journey map. Drag to pan, pinch or use buttons to zoom."><div class="map-stage"><img src="assets/scenes/20-trail-map.jpg" alt="" draggable="false"></div><svg class="map-overlay" aria-hidden="true"><polyline class="map-route"></polyline></svg><div class="map-markers"></div></div><div class="map-controls"><button class="map-zoom-in" aria-label="Zoom in">+</button><button class="map-zoom-out" aria-label="Zoom out">−</button><button class="map-reset" aria-label="Show entire route">⌖</button></div><div class="map-hint">Tap a stop · drag to pan · pinch or use + / − to zoom</div><section class="map-details" aria-live="polite"></section>';
+  const mapImage=mapAssetForDate(snapshot.date,sceneIndex);
+  shell.innerHTML='<div class="map-viewport" aria-label="Illustrated journey map. Drag to pan, pinch or use buttons to zoom."><div class="map-stage"><img src="assets/scenes/'+mapImage+'.jpg" alt="" draggable="false"></div><svg class="map-overlay" aria-hidden="true"><polyline class="map-route"></polyline></svg><div class="map-markers"></div></div><div class="map-controls"><button class="map-zoom-in" aria-label="Zoom in">+</button><button class="map-zoom-out" aria-label="Zoom out">−</button><button class="map-reset" aria-label="Show entire route">⌖</button></div><div class="map-hint">Tap a stop · drag to pan · pinch or use + / − to zoom</div><section class="map-details" aria-live="polite"></section>';
   content.append(shell);
   const viewport=shell.querySelector('.map-viewport'), stage=shell.querySelector('.map-stage'), markers=shell.querySelector('.map-markers'), details=shell.querySelector('.map-details');
   const points=snapshot.route.map(p=>({x:6.25+p.x*.875,y:18.75+p.y*(175/240)}));
@@ -18,7 +20,7 @@ function openTrailMap(snapshot) {
     details.replaceChildren();
     const label=document.createElement('div');label.className='map-kicker';label.textContent=index===snapshot.routeIndex?'YOUR HOUSEHOLD':index<snapshot.routeIndex?'VISITED':'AHEAD';
     const title=document.createElement('h3');title.textContent=stop.name;
-    const miles=document.createElement('p');miles.textContent=`${stop.miles} miles from Laporte`;
+    const miles=document.createElement('p');miles.textContent=`${stop.miles} miles from journey start`;
     details.append(label,title,miles);
     if(snapshot.mode===1 && index>snapshot.routeIndex){
       const action=document.createElement('button');action.className='map-travel';

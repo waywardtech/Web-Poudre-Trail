@@ -86,12 +86,48 @@ with tempfile.TemporaryDirectory(prefix='scenes-',dir=dest.parent) as temp_scene
  for old in list(dest.glob('*.png'))+list(dest.glob('*.jpg')):old.unlink()
  for image in staging.glob('*.jpg'):shutil.move(str(image),str(dest/image.name))
 (root/'web/scene-index.json').write_text(json.dumps(sorted(available))+'\n',encoding='utf8')
+# Convert the artist's full-resolution loop frames to cropped PNG sprite sheets.
+# Only scenes with a CYD LPS file are active on the device; old placeholder
+# loops without a device file are intentionally excluded.
+loop_dir=root/'web/assets/loops';loop_dir.mkdir(parents=True,exist_ok=True)
+loop_manifest={}
+with tempfile.TemporaryDirectory(prefix='loops-',dir=loop_dir.parent) as temp_loops:
+ staging=pathlib.Path(temp_loops)
+ for lps in sorted((src/'data/v2/loops').glob('*.lps')):
+  slug=lps.stem; art=src/'art/v2'/slug; table=art/(slug+'_loops.csv'); frames_dir=art/'loops'
+  if not table.is_file() or not frames_dir.is_dir():raise SystemExit('Missing original loop frames for '+slug)
+  entries=[]
+  with table.open(encoding='utf-8-sig',newline='') as f:
+   for row in csv.DictReader(f):
+    name=row['loop'].strip(); mode=(row.get('mode') or 'loop').strip()
+    frames=sorted(frames_dir.glob(slug+'_loop-'+name+'_f[0-9][0-9].png'))
+    if not frames:continue
+    if mode.startswith('code-'):frames=frames[:1]
+    images=[];box=None
+    for frame in frames:
+     with Image.open(frame) as im:
+      rgba=im.convert('RGBA')
+      if rgba.size!=(1280,960):raise SystemExit('Unexpected loop canvas size: '+str(frame))
+      b=rgba.getchannel('A').getbbox()
+      if b:box=b if box is None else (min(box[0],b[0]),min(box[1],b[1]),max(box[2],b[2]),max(box[3],b[3]))
+      images.append(rgba)
+    if box is None:continue
+    x,y,right,bottom=box;w=right-x;h=bottom-y
+    sheet=Image.new('RGBA',(w*len(images),h))
+    for i,frame in enumerate(images):sheet.paste(frame.crop(box),(i*w,0))
+    filename=slug+'--'+name+'.png';sheet.save(staging/filename,optimize=True)
+    entries.append({'name':name,'file':'assets/loops/'+filename,'x':x,'y':y,'width':w,'height':h,'frames':len(images),'fps':max(1,min(30,int(float(row.get('fps') or 8)))),'mode':mode})
+  if entries:loop_manifest[slug]=entries
+ for old in loop_dir.glob('*.png'):old.unlink()
+ for image in staging.glob('*.png'):shutil.move(str(image),str(loop_dir/image.name))
+(root/'web/loops.json').write_text(json.dumps(loop_manifest,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf8')
 try:
  rev=subprocess.check_output(['git','-c',f'safe.directory={src.as_posix()}','-C',str(src),'rev-parse','HEAD'],text=True).strip()
  dirty=bool(subprocess.check_output(['git','-c',f'safe.directory={src.as_posix()}','-C',str(src),'status','--porcelain'],text=True).strip())
  tracked_dirty=bool(subprocess.check_output(['git','-c',f'safe.directory={src.as_posix()}','-C',str(src),'status','--porcelain','--untracked-files=no'],text=True).strip())
 except Exception:rev='unknown';dirty=None;tracked_dirty=None
-(root/'vendor/cyd/source.json').write_text(json.dumps({'commit':rev,'dirty':dirty,'tracked_dirty':tracked_dirty,'chapters':[x.name for x in chapters],'device_resolution_scenes':low,'fallback_paintings':sorted(fallbacks)},indent=2)+'\n')
+(root/'vendor/cyd/source.json').write_text(json.dumps({'commit':rev,'dirty':dirty,'tracked_dirty':tracked_dirty,'chapters':[x.name for x in chapters],'device_resolution_scenes':low,'fallback_paintings':sorted(fallbacks),'animated_scenes':sorted(loop_manifest)},indent=2)+'\n')
 print(f'Imported {len(chapters)} chapters and {len(inputs)} scenes; {len(low)} scenes use device-resolution images.')
 if low:print('Device-resolution scenes: '+', '.join(low))
 print(f'{len(fallbacks)} not-yet-available paintings will use their CYD fallback.')
+print(f'Imported {sum(len(x) for x in loop_manifest.values())} painted loops across {len(loop_manifest)} scenes.')

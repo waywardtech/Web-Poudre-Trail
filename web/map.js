@@ -1,5 +1,26 @@
 /* The illustrated map uses CYD's placement rectangle; this is not a geographic GPS map. */
 function mapAssetForDate(date,assets){const match=String(date||'').match(/(\d{4})(?!.*\d)/);const year=match?Number(match[1]):1864;return year>=1862&&assets.has('20-trail-map+roads-1862')?'20-trail-map+roads-1862':'20-trail-map';}
+// Place labels around fixed marker dots. When space is tight, leave lower-priority
+// labels hidden; the marker and its accessible name remain available.
+function layoutMapLabels(points,sizes,width,height,selected,current){
+ const visible=points.map(p=>p.x>=0&&p.x<=width&&p.y>=0&&p.y<=height);
+ const markerBoxes=points.filter((_,i)=>visible[i]).map(p=>({left:p.x-12,top:p.y-12,right:p.x+12,bottom:p.y+12}));
+ const labels=points.map(()=>null),placed=[];
+ const overlaps=(a,b)=>a.left<b.right+3&&a.right+3>b.left&&a.top<b.bottom+3&&a.bottom+3>b.top;
+ const order=points.map((_,i)=>i).sort((a,b)=>((a===selected?2:a===current?1:0)-(b===selected?2:b===current?1:0))*-1||a-b);
+ for(const i of order){
+  if(!visible[i])continue;
+  const p=points[i], w=sizes[i].width,h=sizes[i].height,gap=16;
+  const positions=[{left:p.x+gap,top:p.y-h/2},{left:p.x-gap-w,top:p.y-h/2},{left:p.x-w/2,top:p.y-gap-h},{left:p.x-w/2,top:p.y+gap},{left:p.x+gap,top:p.y-gap-h},{left:p.x-gap-w,top:p.y-gap-h},{left:p.x+gap,top:p.y+gap},{left:p.x-gap-w,top:p.y+gap}];
+  for(const a of positions){
+   a.right=a.left+w;a.bottom=a.top+h;
+   if(a.left<4||a.top<4||a.right>width-4||a.bottom>height-4)continue;
+   if(markerBoxes.some(b=>overlaps(a,b))||placed.some(b=>overlaps(a,b)))continue;
+   labels[i]=a;placed.push(a);break;
+  }
+ }
+ return labels;
+}
 function openTrailMap(snapshot) {
   const dialog=document.getElementById('panel');
   dialog.className='map-dialog';
@@ -22,6 +43,7 @@ function openTrailMap(snapshot) {
     const title=document.createElement('h3');title.textContent=stop.name;
     const miles=document.createElement('p');miles.textContent=`${stop.miles} miles from journey start`;
     details.append(label,title,miles);
+    if(baseWidth)draw();
     if(snapshot.mode===1 && index>snapshot.routeIndex){
       const action=document.createElement('button');action.className='map-travel';
       action.textContent=index===snapshot.routeIndex+1?'Travel here':`Travel toward ${stop.name}`;
@@ -47,6 +69,9 @@ function openTrailMap(snapshot) {
     const screenPoints=points.map(p=>({x:left+mapWidth*p.x/100,y:top+mapHeight*p.y/100}));
     routeLine.setAttribute('points',screenPoints.map(p=>`${p.x},${p.y}`).join(' '));
     screenPoints.forEach((p,i)=>{markers.children[i].style.left=p.x+'px';markers.children[i].style.top=p.y+'px'});
+    const sizes=snapshot.route.map((stop,i)=>{const label=markers.children[i].querySelector('.map-label');return {width:label.offsetWidth||Math.min(200,stop.name.length*7+12),height:label.offsetHeight||22}});
+    const labels=layoutMapLabels(screenPoints,sizes,w,h,selected,snapshot.routeIndex);
+    labels.forEach((box,i)=>{const label=markers.children[i].querySelector('.map-label');label.style.visibility=box?'visible':'hidden';if(box){label.style.left=(box.left-screenPoints[i].x+10)+'px';label.style.top=(box.top-screenPoints[i].y+22)+'px';label.style.right='auto'}});
   }
   function zoom(factor,cx=viewport.clientWidth/2,cy=viewport.clientHeight/2){let old=scale;scale=Math.max(1,Math.min(5,scale*factor));let ratio=scale/old; x=cx-viewport.clientWidth/2-(cx-viewport.clientWidth/2-x)*ratio;y=cy-viewport.clientHeight/2-(cy-viewport.clientHeight/2-y)*ratio;draw();}
   shell.querySelector('.map-zoom-in').onclick=()=>zoom(1.5);shell.querySelector('.map-zoom-out').onclick=()=>zoom(1/1.5);shell.querySelector('.map-reset').onclick=()=>{scale=1;x=y=0;draw()};
@@ -75,5 +100,6 @@ function openTrailMap(snapshot) {
   function end(e){active.delete(e.pointerId);gesture=active.size?measure():null}
   viewport.addEventListener('pointerup',end);viewport.addEventListener('pointercancel',end);
   dialog.showModal();bounds();draw();select(selected);
+  if(document.fonts)document.fonts.ready.then(()=>{if(dialog.open)draw()});
   const ro=new ResizeObserver(()=>{bounds();draw()});ro.observe(viewport);dialog.addEventListener('close',()=>ro.disconnect(),{once:true});
 }

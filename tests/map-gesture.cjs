@@ -7,6 +7,13 @@ const viewport=shell.querySelector('.map-viewport'),stage=shell.querySelector('.
 const route=shell.querySelector('.map-route'), markers=shell.querySelector('.map-markers');
 function assertAlignment(){const first=route.attrs.points.split(' ')[0].split(',').map(Number); assert(Math.abs(parseFloat(markers.children[0].style.left)-first[0])<0.001);assert(Math.abs(parseFloat(markers.children[0].style.top)-first[1])<0.001)}
 assertAlignment();
+// Close stops must not overlap; hidden labels leave their markers available.
+const crowded=[{x:100,y:100},{x:105,y:103},{x:170,y:100},{x:195,y:100}];
+const result=ctx.layoutMapLabels(crowded,crowded.map(()=>({width:90,height:22})),260,190,0,1);
+assert(result[0], 'selected stop has a label when space is available');
+for(let a=0;a<result.length;a++)for(let b=a+1;b<result.length;b++)if(result[a]&&result[b]){
+ const x=result[a],y=result[b];assert(!(x.left<y.right&&x.right>y.left&&x.top<y.bottom&&x.bottom>y.top),'labels do not overlap');
+}
 const ev=(id,x,y)=>({pointerId:id,clientX:x,clientY:y,target:{closest(){return true}}});
 viewport.fire('pointerdown',ev(1,300,300));viewport.fire('pointerdown',ev(2,400,300));viewport.fire('pointermove',ev(2,500,300));
 assert.match(stage.style.transform,/scale\(2\)/);assertAlignment();assert(viewport.hasPointerCapture(1)&&viewport.hasPointerCapture(2));viewport.fire('pointerup',ev(1,300,300));viewport.fire('pointerup',ev(2,500,300));

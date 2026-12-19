@@ -260,7 +260,7 @@ static const WebBody WEB_BODIES_4[] = {
 )WEBCHAPTER"},
 {R"WEBCHAPTER(events/friday_river.txt)WEBCHAPTER",R"WEBCHAPTER(Friday walks the bend with you and names it: where the channel ran before the last flood, where families camp in spring, where the cottonwoods drown first. 'The river moves,' he says. 'The soldiers' map says it does not. One of those will be wrong.'
 )WEBCHAPTER"},
-{R"WEBCHAPTER(events/h_auntie_stone.txt)WEBCHAPTER",R"WEBCHAPTER(October. In a new log building at the post, Elizabeth Stone and her husband Lewis have opened the officers' mess. She is fifty-three, and she runs the mess like a town that has not been built yet. Everyone calls her Auntie. She feeds you, uninvited, because you look as if you need it.
+{R"WEBCHAPTER(events/h_auntie_stone.txt)WEBCHAPTER",R"WEBCHAPTER(October. In a new log building at the post, Elizabeth Stone and her husband Lewis have opened the officers' mess. She is sixty-three, and she runs the mess like a town that has not been built yet. Everyone calls her Auntie. She feeds you, uninvited, because you look as if you need it.
 )WEBCHAPTER"},
 {R"WEBCHAPTER(events/h_friday_rations.txt)WEBCHAPTER",R"WEBCHAPTER(A week after the news, Friday's band comes to the camp gate for rations as they have all spring. This time a crowd of soldiers and settlers is waiting: they want the band sent away, or worse. Friday stands at the front with his hands empty and open. Captain Evans has not yet come out.
 )WEBCHAPTER"},
@@ -290,7 +290,7 @@ static const WebBody WEB_BODIES_4[] = {
 )WEBCHAPTER"},
 {R"WEBCHAPTER(events/mason_point.txt)WEBCHAPTER",R"WEBCHAPTER(A Denver man boarding at Mason's notices the lump in your coat. 'Is that a point?' He turns it over with real tenderness and a price already forming. 'There are men in the East who pay for these. Eight dollars in goods, today.'
 )WEBCHAPTER"},
-{R"WEBCHAPTER(events/mason_reveal.txt)WEBCHAPTER",R"WEBCHAPTER(Joseph Mason is a French-Canadian stockman with cattle on the river and the sutler's store at the camp. He receives you on the porch of his cabin, looking at the high ground across the bottom. He knows exactly what the flood has done to Camp Collins, and exactly where the army will want to go next. He has already shown Lieutenant Hannah the place.
+{R"WEBCHAPTER(events/mason_reveal.txt)WEBCHAPTER",R"WEBCHAPTER(Joseph Mason is a French-Canadian stockman with cattle on the river and an eye on the sutler's store the new post will need. He receives you on the porch of his cabin, looking at the high ground across the bottom. He knows exactly what the flood has done to Camp Collins, and exactly where the army will want to go next. He has already shown Lieutenant Hannah the place.
 )WEBCHAPTER"},
 {R"WEBCHAPTER(events/mason_witness.txt)WEBCHAPTER",R"WEBCHAPTER(Mason produces a claim paper with your name already on the witness line and one plain sentence above it: the land described is vacant and unoccupied. It is the bottom where Friday's band has wintered for years. He has a pen, and the courtesy not to rush you.
 )WEBCHAPTER"},
@@ -316,7 +316,7 @@ static const WebBody WEB_BODIES_5[] = {
 )WEBCHAPTER"},
 {R"WEBCHAPTER(events/x_county_seat.txt)WEBCHAPTER",R"WEBCHAPTER(1868. The Union Pacific reached Cheyenne in the autumn of 1867, and the coaches on the Laporte road have stopped: the trains have taken their business. This spring the county seat goes to Fort Collins. Laporte, which was Colona, the door to the mountains, is a village now.
 )WEBCHAPTER"},
-{R"WEBCHAPTER(events/x_epilogue.txt)WEBCHAPTER",R"WEBCHAPTER(Today. The Janis cabin stands on the grounds of the Fort Collins Museum of Discovery, by the river trail, a long way from where it was built. The river still comes out of the canyon and runs past the place where Colona stood. The Council Tree is gone. Virginia Dale station still stands on its own ground. And somewhere there is your journal: what you believed, what you wrote down, and what you left out.
+{R"WEBCHAPTER(events/x_epilogue.txt)WEBCHAPTER",R"WEBCHAPTER(Today. The Janis cabin stands in a courtyard in Library Park in Fort Collins, beside the old Carnegie library, a long way from where it was built. The river still comes out of the canyon and runs past the place where Colona stood. The Council Tree is gone. Virginia Dale station still stands on its own ground. And somewhere there is your journal: what you believed, what you wrote down, and what you left out.
 )WEBCHAPTER"},
 {R"WEBCHAPTER(events/x_friday_leaves.txt)WEBCHAPTER",R"WEBCHAPTER(1869. Governor Hunt has ordered Friday's band out of Colorado, north to Wind River, by the threat of starvation and the hostility of the settlers. You see them go from the road: a long line of families with horses and travois, moving north away from the river, Friday riding at the rear. Some of your neighbours come out to watch. One or two of them wave.
 )WEBCHAPTER"},
@@ -824,7 +824,7 @@ canyon_mouth,"Hobbles and rawhide rope (+8 oxen, -1 goods)",0,0,0,-1,8,0,0,0,1,0
 virginia_dale,"Coffee and jerky (+20 food, +1 spirits, -2 goods)",20,0,0,-2,0,1,0,0,0,0,The station smells like a good decision.
 virginia_dale,"Cartridges (+10 ammo, -2 goods)",0,10,0,-2,0,0,0,0,0,0,Stage traffic turns risk into a price.
 mason_claim,"Feed for the oxen (+12 oxen, -2 goods)",0,0,0,-2,12,0,0,0,0,2,Mason's men remember the bargain.
-mason_claim,"Flour from the sutler's store (+30 food, -3 goods)",30,0,0,-3,0,0,0,0,0,2,His mark is stamped on the sack.
+mason_claim,"Flour from Mason's own stores (+30 food, -3 goods)",30,0,0,-3,0,0,0,0,0,2,His mark is stamped on the sack.
 )WEBCHAPTER",R"WEBCHAPTER(# Generated by tools/chapters/high_water.py - edit that file, not this one.
 id = high-water
 title = High Water
@@ -896,7 +896,7 @@ fort_collins_1868,Fort Collins,"The army has gone from Fort Collins, and the tow
 council_tree_1869,The Council Tree,"The great cottonwood where Boxelder Creek meets the river, and the bottoms where Friday's band has camped every winter.",12,false,v2:06-council-tree,40,64
 laporte_1872,Laporte,"The Janis cabin on the south side of the river, a little apart from what is left of the town.",20,false,v2:03-janis,31,45
 pine_ridge,Pine Ridge,"The Red Cloud Agency at Pine Ridge, Dakota Territory: open hills, log houses and lodges, a long way from the Cache la Poudre.",320,false,v2:63-x-pine-ridge|05-willow,66,1
-cabin_today,The Cabin Today,"Antoine Janis's cabin, moved and preserved on the grounds of the Fort Collins Museum of Discovery, beside the river trail.",640,false,v2:64-x-cabin-today|03-janis,86,60
+cabin_today,The Cabin Today,"Antoine Janis's cabin, moved and preserved in the Heritage Courtyard in Library Park, beside the old Carnegie library.",640,false,v2:64-x-cabin-today|03-janis,86,60
 )WEBCHAPTER",R"WEBCHAPTER(id,locationId,title,bodyFile,image,kind,requiresFlag,c1_label,c1_food,c1_ammo,c1_med,c1_trade,c1_horse,c1_morale,c1_health,c1_rep_janis,c1_rep_friday,c1_rep_mason,c1_setFlag,c1_result,c1_days,c2_label,c2_food,c2_ammo,c2_med,c2_trade,c2_horse,c2_morale,c2_health,c2_rep_janis,c2_rep_friday,c2_rep_mason,c2_setFlag,c2_result,c2_days,c3_label,c3_food,c3_ammo,c3_med,c3_trade,c3_horse,c3_morale,c3_health,c3_rep_janis,c3_rep_friday,c3_rep_mason,c3_setFlag,c3_result,c3_days
 x_note,laporte_1864,Before You Go On,events/x_note.txt,v2:58-x-laporte-winter|02-laporte,story,,Go on,0,0,0,0,0,0,0,0,0,0,,The winter of 1864.,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 x_sand_creek,laporte_1864,Sand Creek,events/x_sand_creek.txt,v2:58-x-laporte-winter|02-laporte,story,,Go to Little Willow's family,0,0,0,0,0,-6,0,0,4,0,sat_with_willow_1864,Nobody in the lodge says anything to you for a long time. Then her mother hands you a cup of coffee and you sit with them until dark.,45,Say in the store what it was,0,0,0,0,0,-4,0,3,0,-4,named_sand_creek,"A massacre, you say, of people who had been promised they were safe. Two men walk out. Janis, behind the counter, nods once.",45,Say nothing,0,0,0,0,0,-8,0,0,0,0,,The cheering stops on its own. The silence afterwards is worse.,45

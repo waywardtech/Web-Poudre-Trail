@@ -8,7 +8,7 @@ class Image{constructor(){this.complete=true;this.naturalWidth=128}}
 const context={document,window,Image,Math,requestAnimationFrame(fn){pending=fn;return 1}};
 vm.createContext(context);vm.runInContext(fs.readFileSync('web/effects.js','utf8'),context);
 const manifest=JSON.parse(fs.readFileSync('web/loops.json','utf8'));
-assert.equal(Object.keys(manifest).length,8);
+assert.equal(Object.keys(manifest).length,11);
 for(const entries of Object.values(manifest))for(const loop of entries){assert(fs.existsSync('web/'+loop.file));assert(loop.frames>=1&&loop.fps>=1)}
 const scene={clientWidth:820,clientHeight:1180,append(){}};const effects=context.createSceneEffects(scene,manifest);
 effects.show('21-p-canyon-fall','v2:21-p-canyon-fall|04-canyon');pending(1000);assert(frames>0,'painted loops draw');

@@ -6,6 +6,7 @@ engine.onRuntimeInitialized=()=>{
  engine._init_game();let state=snapshot();assert.equal(state.chapters.length,6);
  for(let i=0;i<state.chapters.length;i++){
   assert.equal(engine._begin_chapter(i,0,42),1);let s=snapshot();assert.equal(s.chapterIndex,i);assert(s.headline&&s.body&&s.options.length);
+  assert.equal(s.stock.length,4);assert.equal(s.standing.length,3);assert(s.day>=1);assert(s.standing.every(([name,value])=>name&&value));
   let n=0;while(s.mode!==1 && s.mode!==6 && s.mode!==7 && n++<20){engine._select_option(0,42);s=snapshot()}
   assert.equal(s.mode,1,`chapter ${i} should reach travel`);const text=save();
   assert.equal(engine._begin_chapter((i+1)%6,0,42),1);

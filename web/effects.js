@@ -8,6 +8,7 @@ function createSceneEffects(sceneElement, manifest) {
   function show(slug,request){
     const base=slug.split('+')[0], want=(request||'').startsWith('v2:')?request.slice(3).split('|')[0]:slug;
     if(base===current && want===wanted)return;
+    images.clear(); // Keep decoded sprites only for the active painting.
     current=base;wanted=want;generation++;loops=(manifest[base]||[]).map(entry=>({...entry,image:load(entry.file),index:0,direction:1,next:0,alpha:1,offset:0,tick:0}));
     lastFrame=0; if(!frameId)frameId=requestAnimationFrame(draw);
   }

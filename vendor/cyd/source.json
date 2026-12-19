@@ -1,6 +1,6 @@
 {
-  "commit": "7861b5ad0aafe66f3a75f8787984a713c5c8243d",
-  "dirty": true,
+  "commit": "4927d7abd18499cf799a150acdda8b9d1e61d7e4",
+  "dirty": false,
   "tracked_dirty": false,
   "chapters": [
     "ch0-prologue",
@@ -10,9 +10,12 @@
     "ch4-high-water",
     "ch5-postlog"
   ],
-  "device_resolution_scenes": [],
-  "fallback_paintings": [
+  "device_resolution_scenes": [
     "29-i-ridge-1844",
+    "37-c-freight",
+    "38-c-gold-camp"
+  ],
+  "fallback_paintings": [
     "30-i-fort-laramie",
     "31-i-first-elk-woman",
     "32-i-horse-creek",
@@ -20,8 +23,6 @@
     "34-c-ferry",
     "35-c-store",
     "36-c-council",
-    "37-c-freight",
-    "38-c-gold-camp",
     "39-g-camp-circle",
     "40-g-lodge",
     "41-g-gathering",
@@ -57,6 +58,9 @@
     "25-p-winter-camp",
     "26-p-spring-river",
     "27-p-rendezvous",
-    "28-p-father"
+    "28-p-father",
+    "29-i-ridge-1844",
+    "37-c-freight",
+    "38-c-gold-camp"
   ]
 }

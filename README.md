@@ -22,7 +22,7 @@ Static WebAssembly bundle (dist/ + poudre-trail-web.zip) → GitHub Pages
 
 - **Shared C++ core:** Game state, chapter progression, resource/reputation logic, and flag conditions run the exact C++ engine from `Poudre-Trail-CYD` compiled to WebAssembly.
 - **Six chapters (1836–1864):** Choose a chapter, carry flags forward across chapters, and restore progress from browser-local storage (including legacy 1864 saves).
-- **Illustrated trail map & animations:** Pan/zoom map with selectable stops and leg-by-leg travel, painted animation loops (pausing automatically for `prefers-reduced-motion` and open dialogs), and temporary 320×240 scene art (see [the artist brief](docs/ARTIST-BRIEF.md)).
+- **Illustrated trail map & animations:** Pan/zoom map with selectable stops and leg-by-leg travel, painted animation loops (pausing automatically for `prefers-reduced-motion` and open dialogs), and three 320×240 device paintings (see [the artist brief](docs/ARTIST-BRIEF.md)).
 
 ## Import a newer CYD checkout
 
@@ -42,9 +42,21 @@ Install and activate **Emscripten 3.1.64**, then run `python build.py`. It write
 
 - **Chapters & saves:** Six numbered chapters (1836–1864) with browser-local saves (cleared if browser data is cleared; no offline PWA installation yet).
 - **Map:** Stylized game map with 1862 roads layer — not a geographic navigation service.
-- **Fallback art:** The imported source references 36 paintings not yet present in the checkout; the importer records these in `vendor/cyd/source.json` and the app displays their specified fallback paintings.
+- **Fallback art:** The imported source references 33 paintings not yet present in the checkout; the importer records these in `vendor/cyd/source.json` and the app displays their specified fallback paintings.
 - **Verification:** Automated tests (`tests/chapters.cjs`, `tests/effects.cjs`, `tests/map-gesture.cjs`) play through all six chapters to their endings, check save restoration, and verify prologue flag carryover. Desktop browser checks covered phone/iPad portrait layouts; physical iPhone/iPad testing remains outstanding.
 
 ## License
 
 CYD engine and web port code are released under the [MIT License](LICENSE). Font licenses are in `web/assets/`. Review artwork rights before redistribution.
+
+## CYD v2 parity checklist
+
+The web baseline was 0c5777b8145b64070044652d4d74b7e7b0f54f33 with CYD 7861b5ad0aafe66f3a75f8787984a713c5c8243d. This port imports CYD v2 4927d7abd18499cf799a150acdda8b9d1e61d7e4. CYD main 79c0ae6bc3aeb4e173fd70045198e142971a9967 and release v1.0.0 (5c6e927850bd18a172ff51f1ceeef4bc55445508) are the single-journey line.
+
+- [x] Household shows day, route miles, chapter supplies, condition, and three standings. Gauges use starting inventory or 100%, with warnings, empty silhouettes and an overstock marker. Tap to dismiss.
+- [x] Hold a painting for 600 ms or choose Art. Tap to cycle 2×, 4× and fit. Drag to pan. Hold again or press Escape to return. As with other web dialogs, animation pauses while inspecting art.
+- [x] Ridge, Freight and Gold Camp use the published device paintings and six decoded LPS loops. Full detail requires the original art/v2 masters and frames for 29, 37 and 38. The importer retains earlier high-resolution web exports for unchanged device files.
+- [x] Corrected Auntie Stone’s age, the Janis cabin location and Mason’s appointment. Existing chapter saves, flags, map gestures, reduced motion and self-hosting download remain available.
+- [x] Release sprite references on scene changes. SD card diagnostics and serial commands are hardware-only. Browser checks use the manifest and local build instead.
+
+Run node tests/map-gesture.cjs, node tests/effects.cjs, python3 build.py with Emscripten 3.1.64, and node tests/chapters.cjs. For optional browser checks serve dist on 127.0.0.1 port 8147 and run python3 tests/views.py with Playwright installed. Set CHROMIUM to use a system executable.

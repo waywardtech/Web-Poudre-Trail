@@ -60,6 +60,13 @@ header.append('static constexpr size_t WEB_CHAPTER_COUNT = sizeof(WEB_CHAPTERS)/
 dest=root/'web/assets/scenes';dest.mkdir(parents=True,exist_ok=True)
 inputs=sorted((src/'data/v2/scenes').glob('*.png'))
 if not inputs:raise SystemExit('No v2 scene PNGs found')
+from device_art import decode, supplies
+supplies(src,dest.parent)
+previous=json.loads((root/'vendor/cyd/source.json').read_text())
+old_loops=json.loads((root/'web/loops.json').read_text())
+def unchanged(path):
+ # Retain prior high-resolution exports only for verified identical device files.
+ return subprocess.run(['git','-C',str(src),'diff','--quiet',previous['commit'],'--',str(path.relative_to(src))]).returncode==0
 low=[]
 with tempfile.TemporaryDirectory(prefix='scenes-',dir=dest.parent) as temp_scenes:
  staging=pathlib.Path(temp_scenes)
@@ -67,6 +74,11 @@ with tempfile.TemporaryDirectory(prefix='scenes-',dir=dest.parent) as temp_scene
   parts=device.stem.split('+');base=parts[0]; master=src/'art/v2'/base/(base+'_base.png')
   layers=[src/'art/v2'/base/'layers'/(base+'_layer-'+name+'.png') for name in parts[1:]]
   chosen=master if master.exists() and all(x.exists() for x in layers) else device
+  old=dest/(device.stem+'.jpg')
+  if chosen==device and old.exists() and unchanged(device):
+   shutil.copy2(old,staging/old.name)
+   if device.stem in previous['device_resolution_scenes']:low.append(device.stem)
+   continue
   if chosen==device:low.append(device.stem)
   with Image.open(chosen) as source:
    image=source.convert('RGBA')
@@ -95,7 +107,12 @@ with tempfile.TemporaryDirectory(prefix='loops-',dir=loop_dir.parent) as temp_lo
  staging=pathlib.Path(temp_loops)
  for lps in sorted((src/'data/v2/loops').glob('*.lps')):
   slug=lps.stem; art=src/'art/v2'/slug; table=art/(slug+'_loops.csv'); frames_dir=art/'loops'
-  if not table.is_file() or not frames_dir.is_dir():raise SystemExit('Missing original loop frames for '+slug)
+  if not table.is_file() or not frames_dir.is_dir():
+   if slug in old_loops and unchanged(lps):
+    loop_manifest[slug]=old_loops[slug]
+    for entry in old_loops[slug]:shutil.copy2(root/'web'/entry['file'],staging)
+   else:loop_manifest[slug]=list(decode(lps,staging))
+   continue
   entries=[]
   with table.open(encoding='utf-8-sig',newline='') as f:
    for row in csv.DictReader(f):

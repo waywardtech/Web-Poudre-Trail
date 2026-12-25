@@ -9,6 +9,12 @@ engine.onRuntimeInitialized=()=>{
   assert.equal(s.stock.length,4);assert.equal(s.standing.length,3);assert(s.day>=1);assert(s.standing.every(([name,value])=>name&&value));
   let n=0;while(s.mode!==1 && s.mode!==6 && s.mode!==7 && n++<20){engine._select_option(0,42);s=snapshot()}
   assert.equal(s.mode,1,`chapter ${i} should reach travel`);const text=save();
+  const beforeFailure = snapshot();
+  for (const invalid of ['', 'no key value pairs', 'chapter=missing-chapter\n']) {
+   assert.equal(engine.ccall('load_game','number',['string'],[invalid]),0);
+   assert.deepEqual(snapshot(),beforeFailure,'failed load preserves the visible journey');
+   assert.equal(save(),text,'failed load preserves the complete save and RNG');
+  }
   assert.equal(engine._begin_chapter((i+1)%6,0,42),1);
   assert.equal(engine.ccall('load_game','number',['string'],[text]),1);
   assert.equal(snapshot().chapterIndex,i,`chapter ${i} save restores its chapter`);
